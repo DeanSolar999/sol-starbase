@@ -230,11 +230,11 @@ function render(){
  '<div class="skyScene" aria-hidden="true">'+skies.map((s,i)=>'<div class="plate sky'+i+'"></div>').join('')+'<canvas></canvas><div class="skyShade"></div></div>'+
  mapControls(mode)+'<div class="stage systems"><div class="orbit"></div><svg class="rays" aria-hidden="true">'+paths+'</svg>'+worlds+
  '<div class="core '+(hero?'live':'')+'">'+(hero?'<button class="holo" aria-label="選擇主守護神" data-act="guardian"><img src="'+art(active)+'" alt=""><span>'+active.guardian+' · '+(active.awake?active.domain:'守護中')+'</span></button>':'')+
- '<button data-act="identity" class="identity"><div class="crest">'+badge('flight')+'<img src="./art/rose.svg" alt=""></div><b>'+safe(p.name)+'</b><span>'+equipped+'</span><div class="rankStars" aria-label="'+m.rank+' 星">'+Array(m.rank).fill(I('star')).join('')+'</div><small>'+(m.home?'常駐'+m.home+'曜'+(m.share?' '+m.share+'%':''):'尚未啟航')+'</small></button></div></div>'+
+ '<button data-act="identity" class="identity"><div class="crest">'+badge('flight')+'</div><b>'+safe(p.name)+'</b><span>'+equipped+'</span><div class="rankStars" aria-label="'+m.rank+' 星">'+Array(m.rank).fill(badge('star')).join('')+'</div><small>'+(m.home?'常駐'+m.home+'曜'+(m.share?' '+m.share+'%':''):'尚未啟航')+'</small></button></div></div>'+
  '<div class="skyCaption" aria-live="polite"></div></div><aside class="sectorPanel" aria-label="球館資料" hidden></aside></section></div>'+
  '<div class="deck" id="ach">'+(sharing?'':button('plan','<b>年度航線</b>'+bar(t.n,t.goal||Infinity)+'<span>'+t.n+(t.goal?' / '+t.goal:'')+' 場</span>'+I('next'),'annual'))+
  '<div class="shelf"><section class="panel pins"><h2>精選徽章</h2><div>'+featured.map(a=>button('badge:'+a.id,badge(a.id)+a.name)).join('')+(!sharing&&featured.length<3?button('awards',I('edit')+'選擇徽章'):'')+'</div></section>'+
- (!sharing||m.records.length?button('collection',badge('season')+'<div>季度榮譽<b>'+m.season+' / 6</b></div>'+I('next'),'panel summary')+button('collection',badge('explore')+'<div>永久圖鑑<b>'+m.combos.length+' / 63</b></div>'+I('next'),'panel summary'):'')+'</div>'+
+ (!sharing||m.records.length?button('collection',badge('season')+'<div>季度榮譽<b>'+m.season+' / 6</b></div>'+I('next'),'panel summary')+button('collection',badge('archive')+'<div>永久圖鑑<b>'+m.combos.length+' / 63</b></div>'+I('next'),'panel summary'):'')+'</div>'+
  '<footer>'+mode+'　·　'+p.asOf.replaceAll('-',' / ')+(sharing?'':'　'+button('help','計算說明'))+'</footer></div></main>'
  updateSky();mountDepth(root,sheet,!!prefs.paused)
  if(!sharing){
@@ -272,15 +272,31 @@ function logs(items){
  return items.length?items.slice().reverse().map(e=>title(e.date+'　'+safe(e.name),(e.own?'已報到 ':'')+(e.guide?'引航 '+e.guide+' 人':'')+(e.ownMiss?'未報到':'')+(e.guideMiss?' 代報未報到 '+e.guideMiss+' 人':''))).join(''):'<p>目前無紀錄</p>'
 }
 function awards(){
- const group=(label,fn)=>'<h3>'+label+'</h3>'+model.awards.filter(fn).map(a=>button('badge:'+a.id,badge(a.id)+'<div><b>'+a.name+'</b><small>'+a.rule+'</small>'+bar(a.amount,a.goal)+'</div><span>'+(a.earned?'已取得':a.amount+' / '+a.goal)+'<small>'+a.rarity+'</small></span>','reward '+(a.earned?'earned':''))).join('')
+ const group=(label,fn)=>'<h3>'+label+'</h3>'+model.awards.filter(fn).map(a=>button('badge:'+a.id,badge(a.id)+'<div><b>'+a.name+'</b><small>'+a.rule+'</small>'+bar(a.amount,a.goal)+'</div><span>'+(a.earned?'已取得':a.amount+' / '+a.goal)+'<small style="color:'+hues[a.rarity]+'">'+a.rarity+'</small></span>','reward '+(a.earned?'earned':''))).join('')
  open('成就觀測','<p>點選成就查看解鎖條件，或挑選最多三枚精選徽章。</p>'+group('探索與習慣',a=>['explore','sync','streak'].includes(a.id))+group('七曜航程',a=>a.id[0]==='v')+group('引航者',a=>a.id[0]==='p')+group('球館傳奇',a=>a.id[0]==='h'))
 }
 function pins(){return prefs.pins??model.awards.filter(a=>a.earned).slice(0,3).map(a=>a.id)}
+const hues={'普通':'#efb684','進階':'#bbdcff','稀有':'#67c8ff','史詩':'#d0a5ff','傳奇':'#ffd37e','神話':'#ff9467'}
+// Pointer highlights track only the medal. Page scrolling and pause remain available.
+sheet.addEventListener('pointermove',e=>{
+ if(!e.target.closest('.honourStage')||prefs.paused||reduced.matches||e.pointerType==='touch')return
+ const el=e.target.closest('.honourStage'),r=el.getBoundingClientRect()
+ el.style.setProperty('--turn',((e.clientX-r.x)/r.width-.5)*22+'deg')
+ el.style.setProperty('--pitch',(.5-(e.clientY-r.y)/r.height)*18+'deg')
+ el.style.setProperty('--medal-sheen',((e.clientX-r.x)/r.width)*100+'%')
+})
+sheet.addEventListener('pointerout',e=>{
+ const el=e.target.closest('.honourStage')
+ if(el&&!el.contains(e.relatedTarget))for(const p of ['--turn','--pitch','--medal-sheen'])el.style.removeProperty(p)
+})
+function medalStage(id,earned,rarity){
+ return '<div class="honourStage'+(earned?'':' unavailable')+'" style="--medal-tone:'+hues[rarity]+'"><div class="medalDial"></div><div class="medalRelief">'+badge(id)+'</div></div>'
+}
 function detail(id){
  const a=model.awards.find(a=>a.id===id)
  const rate=profile.rates,count=rate?.counts[id]||0
  const rateLabel=rate?.total?(count*100/rate.total).toFixed(1)+'%（'+count+' / '+rate.total+'）':'尚無正式統計'
- open(a.name,'<div class="medal">'+badge(a.id)+'</div>'+title(a.rarity+' · '+(a.earned?'已取得':'進行中'),a.amount+' / '+a.goal+' '+a.unit)+bar(a.amount,a.goal)+title('全團取得率',rateLabel)+
+ open(a.name,medalStage(a.id,a.earned,a.rarity)+title(a.rarity+' · '+(a.earned?'已取得':'進行中'),a.amount+' / '+a.goal+' '+a.unit)+bar(a.amount,a.goal)+title('全團取得率',rateLabel)+
  '<p>'+a.rule+'，達 '+a.goal+' '+a.unit+' 即可解鎖。</p>'+
  (a.earned?button('pin:'+id,pins().includes(id)?'移出精選':'加入精選','primary')+(a.title?button('title:'+id,'設為主頭銜','btn'):''):'')+button('awards','查看全部成就','btn'))
 }
@@ -288,7 +304,7 @@ function collection(){
  const m=model
  open('季繳收藏冊',title('季度榮譽 · '+quarter(profile.asOf),m.season+' / 6')+bar(m.season,6)+
  '<p>'+(m.records.length?'累積 '+m.records.length+' 季，共 '+m.records.reduce((s,r)=>s+r.names.length,0)+' 館次。每一季依不同曜別收藏各階紀念章。':'目前無季繳紀錄。出席與航程照常累積。')+'</p>'+
- m.records.map(r=>'<h3>'+r.k+'　'+r.ds.length+' 階</h3><p>'+r.names.join('、')+'</p><div class="chips">'+r.ds.map((d,i)=>'<span>'+num[i+1]+'星紀念章</span>').join('')+'</div>').join('')+
+ m.records.map(r=>'<h3>'+r.k+'　'+r.ds.length+' 階</h3><p>'+r.names.join('、')+'</p><div class="orders">'+r.ds.map((d,i)=>button('order:'+r.k+':'+(i+1),badge('s'+(i+1))+num[i+1]+'星紀念章')).join('')+'</div>').join('')+
  title('永久圖鑑',m.combos.length+' / 63')+'<p>同季契約形成的所有曜別組合都會永久保留。不同季度的單曜契約不能合併。</p><div class="chips">'+m.combos.map(c=>'<span>'+c.split('').join(' ＋ ')+'</span>').join('')+'</div>')
 }
 function annual(){
@@ -365,6 +381,12 @@ document.addEventListener('click',async e=>{
  case 'guardian':guardian();break
  case 'main':prefs.main=id;prefs.projection=true;save();render();sheet.close();break
  case 'hide':prefs.projection=prefs.projection===false;save();render();sheet.close();break
+ case 'order':{
+  const r=model.records.find(item=>item.k===id),n=Number(name)
+  if(!r||!Number.isInteger(n)||n<1||n>r.ds.length)break
+  open(num[n]+'星紀念章',medalStage('s'+n,true,'傳奇')+title('收藏季度',r.k)+title('解鎖條件','同季季繳達 '+n+' 個曜別')+'<p>'+r.names.join('、')+'</p>'+button('collection','返回季繳收藏冊','btn'))
+  break
+ }
  case 'awards':awards();break
  case 'badge':detail(id);break
  case 'pin':{

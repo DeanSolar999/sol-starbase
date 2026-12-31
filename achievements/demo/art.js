@@ -1,3 +1,4 @@
+import {halls} from './config.js'
 const paths={
  scan:'M3 8V4h5M16 4h5v4M21 16v4h-5M8 20H3v-4',
  scope:'M2 11l3-1 1 4-3 1Zm3-2 13-5 3 7-13 5ZM11 15 8 22M14 14l3 8M18 3l4 9',
@@ -18,12 +19,13 @@ const paths={
 export const icon=name=>'<svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="'+paths[name]+'"/></svg>'
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
 export function badge(type){
- const c=type==='sync'?'#74ffef':'#ffd689'
- let art=''
- if(type==='sync')art=repeat(6,i=>'<g transform="rotate('+60*i+')"><path fill="#0e7f87" d="M0-44L10-24 0-6-10-24Z"/><path fill="#97fff1" d="M0-43L6-23 0-12Z"/></g>')
- else if(type==='explore')art=repeat(3,i=>'<ellipse rx="44" ry="18" transform="rotate('+i*60+')"/>')+repeat(6,i=>'<circle transform="rotate('+i*60+')" cy="-37" r="5" fill="'+['#ffdf89','#ff945c','#58cdff','#aae484','#ecaa57','#c8b2ff'][i]+'"/>')
- else art=repeat(2,i=>'<g transform="scale('+(i?-1:1)+' 1)">'+repeat(4,j=>'<path transform="translate('+(j*-4)+' '+j*7+')" fill="#d69a44" d="M17 -8Q35 -7 53 -23Q49 -6 19 -2Z"/>')+'</g>')+'<circle r="22"/>'
- return '<svg aria-hidden="true" viewBox="-56 -48 112 96" class="badge" fill="none" stroke="'+c+'" stroke-width="1.4">'+art+'<path fill="'+c+'" d="M0-19L4-4 16 0 4 4 0 19-4 4-16 0-4-4Z"/><circle r="4" fill="#fff"/></svg>'
+ let key=type
+ if(type.startsWith('h')){
+   const name=type.slice(1)
+   const h=halls.find(w=>w.name===name||w.venue===name)
+   key=h?'hall-'+h.key+(h.name===name?'':'-legacy'):'flight'
+ }
+ return '<img class="badge" src="./medals/'+key+'.svg" alt="" draggable="false">'
 }
 export function city(w){
  if(!w.city)return ''

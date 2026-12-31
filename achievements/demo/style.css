@@ -123,7 +123,7 @@ article .track{margin:6px 0 12px}
 .reward.earned .badge{filter:none;opacity:1}
 .reward.earned>span{color:var(--gold)}
 .reward .seal{width:48px;height:48px}
-.medal{text-align:center}.medal .badge{width:160px;height:135px}
+.honourStage{text-align:center}.honourStage .badge{width:160px;height:135px}
 label{display:block;color:#d4e4ea;margin:10px 0 16px}
 input,textarea{width:100%;min-height:46px;border:1px solid var(--line);background:#04101b;padding:8px;margin-top:5px}
 textarea{height:110px}
@@ -246,3 +246,51 @@ dialog .sheethead{min-height:64px}
 @media(max-width:760px){.grid .tag{font-size:13px}.grid .tag small{font-size:12px}}
 .share .identity b{white-space:normal;overflow-wrap:anywhere;max-height:3.75em}
 
+
+/* V1.3 • individually engraved SVG medals. */
+.badge{object-fit:contain;display:block;flex:none;pointer-events:none;user-select:none}
+.rankStars .badge{width:17px;height:17px;filter:drop-shadow(0 1px 2px #1e0c06)}
+#ops .crest .badge{height:172%;width:98%;background:none;border-radius:0}
+.identity:has(.rankStars .badge){padding-bottom:0}
+#ach .pins{background:radial-gradient(ellipse at 50% 130%,#18405590,transparent 78%),linear-gradient(125deg,#102838,#06131f)}
+.pins h2{display:flex;align-items:center;gap:12px}
+.pins h2:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#cfb27388,transparent)}
+.pins button{min-width:0;text-wrap:balance;justify-content:flex-start}
+#ach .pins .badge{width:100%;height:clamp(80px,8vw,113px)}
+#ach .summary .badge{height:auto;width:36%;max-width:118px}
+.pins .badge,.summary .badge,.orders .badge,.reward.earned .badge{filter:drop-shadow(0 4px 3px #0009)}
+#sheet .reward .badge{width:68px;height:68px}
+.reward:not(.earned) .badge,.honourStage.unavailable .badge{opacity:.76;filter:saturate(.18) brightness(.88)}
+.reward>span:last-child{font-size:14px}
+.reward>div{min-width:0}
+.reward .track{height:4px;margin:6px 0 3px}
+.orders{display:grid;grid-template-columns:repeat(3,1fr);margin:10px 0 20px;border-top:1px solid #b297553d;border-bottom:1px solid #b297553d;background:radial-gradient(ellipse at 50% 10%,#24445366,transparent)}
+.orders button{font-size:14px;color:var(--gold);padding:8px 2px 12px;flex-direction:column;gap:2px}
+.orders .badge{width:min(100%,95px);height:auto}
+.honourStage{height:clamp(178px,30svh,268px);position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;perspective:800px;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--medal-tone) 19%,#061324) 0%,#071425 61%,#030c16);border-block:1px solid #a28a5744}
+.honourStage:before,.honourStage:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.honourStage:before{background:radial-gradient(circle at 18% 30%,#fff9 .75px,transparent 1.4px) 0 0/79px 61px,radial-gradient(circle at 32% 25%,#beced978 .7px,transparent 1.2px) 5px 5px/47px 41px,linear-gradient(transparent 49.7%,#f4d08954 50%,transparent 50.3%)}
+.honourStage:after{background:radial-gradient(ellipse at var(--medal-sheen,36%) 12%,#fff6cd18,transparent 40%)}
+.medalDial,.medalRelief{position:absolute;height:100%;aspect-ratio:1;pointer-events:none}
+.medalDial{border-radius:50%;height:91%;border:1px solid #bda16b77;outline:1px solid #deb0742b;outline-offset:9px;box-shadow:0 0 0 33px #669cc808,0 0 0 34px #97bbc421,0 0 0 65px #5a91bf05,0 0 0 66px #9dbeca17}
+.medalDial:before{content:"";position:absolute;inset:4px;background:repeating-conic-gradient(#f3d2878a 0 .5deg,transparent .5deg 5deg);border-radius:50%;mask-image:radial-gradient(closest-side,transparent 95%,#000 96%)}
+.medalRelief{transform:rotateY(var(--turn,0deg)) rotateX(var(--pitch,0deg))}
+#sheet .honourStage .badge{width:100%;height:100%;filter:drop-shadow(0 9px 7px #000c)}
+#sheet .honourStage.unavailable .badge{filter:saturate(.34) drop-shadow(0 8px 7px #000a)}
+@media (prefers-reduced-motion:no-preference){
+ .medalRelief{transition:transform 160ms ease-out}
+}
+@media(max-width:760px){
+ .rankStars .badge{width:13px;height:13px}
+ #sheet .reward .badge{width:54px;height:54px}
+ #ach .summary .badge{width:34%}
+ #ach .pins .badge{height:clamp(72px,22vw,98px)}
+ .orders button{font-size:13px}
+}
+@media(max-width:360px){
+ #ach .summary .badge{width:30%}
+ #sheet .reward .badge{width:46px;height:46px}
+ #sheet .reward small{font-size:13px}
+ #sheet .reward b{font-size:15px}
+ .orders button{font-size:12px}
+}
