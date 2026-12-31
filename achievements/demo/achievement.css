@@ -1,0 +1,21 @@
+/* 載入 V5 原生外框後使用。此層只補個人成就內容。 */
+.cosmosApp.palace[data-achievements] .ach-detail {
+  background: var(--glass); color:var(--text); border:1px solid var(--line);
+  clip-path:var(--cut); padding:clamp(14px,2vw,24px); overflow-wrap:anywhere;
+}
+[data-achievements] .ach-name { color:var(--brass); font-weight:700 }
+[data-achievements] .ach-metric { font:inherit; font-family:var(--digits); font-variant-numeric:tabular-nums }
+[data-achievements] .ach-caption { color:var(--muted) }
+[data-achievements] .ach-venue { color:var(--ach-accent,var(--text)); background:var(--ach-card,var(--panel)) }
+[data-achievements] .ach-progress { accent-color:var(--ach-orbit,var(--mint)); max-width:100% }
+[data-achievements] .ach-detail :is(button,a) {display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+[data-achievements] :is(a,button,input,select):focus-visible {outline:2px solid #ffdc92;outline-offset:-3px}
+[data-achievements] .ach-showcase {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:760px){
+  [data-achievements] .ach-showcase {gap:6px}
+  [data-achievements] .ach-content {padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+}
+@media(prefers-reduced-motion:reduce){
+  [data-achievements] *,[data-achievements] *::before,[data-achievements] *::after
+  {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}

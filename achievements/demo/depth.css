@@ -1,0 +1,119 @@
+/* Layered instrument panel. Reading and hit areas remain on the UI plane. */
+.universe{--lookX:0;--lookY:0;--metal:#f7cf86;isolation:isolate}
+.universe:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,#020a18a8,transparent 64%),linear-gradient(180deg,#0107185e,#020b1947 48%,#01091452);z-index:-1}
+.universe[data-phase="白天"]:before,.universe[data-phase="清晨"]:before{background:radial-gradient(ellipse at center,#020c20a6,#010e2252 78%),linear-gradient(180deg,#01122c55,#020d222e 73%,#050911b8)}
+.skyDust,.dial,.orbitCraft{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.skyDust{z-index:-1}.dial{opacity:.88;transform:translate(calc(var(--lookX)*2px),calc(var(--lookY)*2px))}
+.orbitCraft{z-index:1;filter:drop-shadow(0 0 4px #00cbe9aa)}
+.stage{isolation:isolate}
+.orbit{border-color:#9dd2f466;box-shadow:0 0 28px #56daff12,inset 0 0 32px #45bde30c}
+.orbit:before{border-color:#bbdeff61}
+.rays line{stroke:#caedff50}
+.rays line.lit{stroke:#ffda84;stroke-width:1.5}
+.orb .sphere{position:absolute;width:196%;height:196%;top:-48%;left:-48%;pointer-events:none;opacity:0}
+.orb .sphere[data-ready="yes"]{opacity:1}
+.orb:has(.sphere[data-ready="yes"]) .world{visibility:hidden}
+.orb .build{z-index:1}
+.planet .orb{transform:translate(calc(var(--lookX)*5px),calc(var(--lookY)*5px)) scale(var(--diameter,1));transition:transform .18s cubic-bezier(.22,.75,.2,1);will-change:transform}
+.planet .orb:before{content:"";inset:7%;position:absolute;border-radius:50%;box-shadow:0 9px 21px #000c,0 0 23px color-mix(in srgb,var(--tone) 48%,transparent)}
+.planet .sphere{filter:drop-shadow(0 7px 8px #04071794)}
+.planet.dim .world,.planet.dim .sphere{filter:saturate(.63) brightness(.82)}
+.planet.dim .orb:before{opacity:.5}
+.planet.lit .orb:after{content:"";position:absolute;inset:-7%;border:1px dashed #ffd79b99;border-radius:50%;box-shadow:0 0 11px #ffce6140}
+.planet.level5 .orb:before{box-shadow:0 10px 20px #0009,0 0 34px var(--tone)}
+.planet.spot .orb{transform:scale(1.16)}
+.planet .tag{background:linear-gradient(90deg,transparent,#020c18f2 12%,#020c18f2 88%,transparent);padding-block:4px}
+.planet .tag small{color:#d1e4ef}
+.core{z-index:2;pointer-events:none}
+.core button{pointer-events:auto}
+.crest.minted>*:not(.insignia){visibility:hidden}
+.crest .insignia{display:block;width:123%;height:116%;object-fit:contain;filter:drop-shadow(0 7px 5px #010811dc) drop-shadow(0 0 9px #ffe7a03d);pointer-events:none}
+.identity b{color:#fff5d6;text-shadow:0 2px 8px #030d18}
+.identity small{font-weight:500}
+.holo{isolation:isolate}
+.holo img{transform:translate(calc(var(--lookX)*8px),calc(var(--lookY)*6px));mask-image:radial-gradient(ellipse 49% 54%,#000 55%,transparent 100%)}
+.holo:before{inset:0 21%;box-shadow:inset 0 0 13px #89ffe192,0 0 0 5px #0c4f4855,0 0 0 6px #92fff7a6,0 0 24px #60ebc8bd}
+.holo:after{background:repeating-linear-gradient(0deg,#afffea42 0 1px,transparent 1px 3px);pointer-events:none}
+.holo span{z-index:1;color:#baffee;background:#01251ef5;box-shadow:0 1px 0 #76ffe4,0 5px 14px #22e2b351}
+.depthToggle{background:#061724df;border:1px solid #4d7883;min-height:44px;gap:7px;min-width:46px;color:#a2f8eb;padding:0 12px}
+.depthToggle svg{width:20px;height:20px}
+.depthToggle[aria-pressed=true]{color:var(--gold)}
+.toolbar .depthToggle{margin-left:auto}
+.toolbar .depthToggle+.guard{margin-left:0}
+.closeup{height:clamp(255px,34svh,350px);touch-action:pan-y pinch-zoom;cursor:grab;user-select:none;isolation:isolate;background:radial-gradient(ellipse,#17344661,#020b18ca),url(./art/midnight.png) center/cover}
+.closeup:active{cursor:grabbing}
+.closeup .orb{width:min(58vw,226px);height:auto;aspect-ratio:1;pointer-events:none}
+.closeup.lit .orb{width:min(49vw,210px);margin-left:29%}
+.closeup.lit:before{background-position:69% 50%;mask-image:linear-gradient(90deg,#000 0%,#000 27%,transparent 89%);opacity:.9}
+.closeup:after{content:"";width:92%;height:23%;position:absolute;top:44%;left:4%;border-radius:50%;border:1px solid #98e0f566;transform:rotate(-13deg);z-index:-1;box-shadow:0 0 0 6px #73dbe211,0 0 0 14px #81effa0c}
+.closeup .sphere{filter:drop-shadow(0 9px 10px #020511be)}
+.dragLabel{position:absolute;bottom:8px;background:#020d19dc;padding:3px 11px;font-size:14px;letter-spacing:.07em;color:#ccf6fa;pointer-events:none}
+.closeup:not(:has([data-ready=yes])) .dragLabel{visibility:hidden}
+@media(hover:hover) and (pointer:fine){
+ .planet:hover .orb{transform:translateY(-4px) scale(1.13)}
+ .planet:hover .tag,.planet:focus-visible .tag{color:var(--tone)}
+ .planet:hover .orb:before{box-shadow:0 10px 23px #020712c9,0 0 29px var(--tone)}
+}
+@media(min-width:961px){
+ .stage{height:clamp(646px,70vh,840px);--size:clamp(102px,8.4vw,134px)}
+ :where(#root:not(.grid)) .stage .p0{left:19%;top:24%}:where(#root:not(.grid)) .stage .p1{left:41%;top:12%}:where(#root:not(.grid)) .stage .p2{left:72%;top:20%}
+ :where(#root:not(.grid)) .stage .p7{left:11%;top:51%}:where(#root:not(.grid)) .stage .p3{left:88%;top:47%}
+ :where(#root:not(.grid)) .stage .p6{left:23%;top:75%}:where(#root:not(.grid)) .stage .p4{left:77%;top:75%}
+ :where(#root:not(.grid)) .stage .p5{top:85%}
+ .p1,.p2{--diameter:.94}.p4,.p5,.p6{--diameter:1.06}
+ .stage .tag{top:94%}.core:not(.live) .crest{height:154px;width:95%}
+ .stage .core.live{top:47%}
+ .stage .core.live .holo{height:clamp(134px,16vh,174px)}
+ .live .crest{height:98px}
+ .grid .stage .core.live{top:48%}
+ .grid .stage .core.live .holo{height:124px}
+}
+@media(min-width:761px) and (max-width:960px){
+ .toolbar{gap:9px}.depthToggle span{display:none}
+ :where(#root:not(.grid)) .stage .p1{left:40%;top:12%}
+}
+@media(max-width:760px){
+ .depthToggle{padding:0;min-width:44px}.depthToggle span{display:none}
+ .toolbar{gap:6px}.guard span{max-width:3em}
+ .stage{height:clamp(528px,130vw,655px)}
+ .planet .orb{--diameter:1.04}
+ :where(#root:not(.grid)) .stage .p5{top:84%}
+ .stage .planet .tag{top:95%;padding-block:3px}
+ .core .crest{width:96%}.core:not(.live) .crest{height:98px}
+ .stage .core.live{top:49%}
+ .stage .core.live .holo{height:clamp(95px,27vw,137px)}
+ .planet .tag{background:#04101df2}
+ .grid .core .crest{width:100%}.grid .stage .core.live .holo{height:90px}
+ .grid .stage .planet .tag{top:92%}
+ .dragLabel{font-size:13px}
+}
+@media(max-width:374px){
+ .toolbar{gap:4px;padding-inline:7px}.guard{padding-inline:5px}.toolbar .guard .seal{display:none}
+ .guard span{max-width:3.1em;font-size:13px}.depthToggle,.shareBtn{min-width:44px}
+ h1 button{font-size:14px;letter-spacing:0}.holo span{letter-spacing:0}
+}
+@media(prefers-reduced-motion:reduce){.planet .orb{will-change:auto}.planet:hover .orb{transform:none}}
+
+.orb:has(.sphere[data-ready="yes"]) .build{display:none}
+@media(min-width:961px){
+ :where(#root:not(.grid)) .stage .p1{left:36.5%;top:12%}
+ :where(#root:not(.grid)) .stage .p0{left:18%;top:24%}
+}
+@media(max-width:760px){
+ .toolbar .depthToggle{margin-left:auto}
+ .toolbar{gap:5px}.toolbar h1 button{letter-spacing:.025em}
+}
+@media(max-width:400px){
+ .toolbar .guard .seal{display:none}
+ .toolbar .guard{gap:1px;padding-inline:5px}
+ .toolbar .guard span{max-width:3.2em}
+}
+@media(max-width:350px){
+ .toolbar .guard .icon{display:none}.toolbar .guard{min-width:46px}
+ .toolbar h1 button{font-size:14px}
+}
+@media(max-width:325px){.toolbar{gap:3px}.toolbar h1 .icon{display:none}}
+@media(min-width:761px) and (max-width:1020px){
+ .toolbar .depthToggle span{display:none}
+}
+
